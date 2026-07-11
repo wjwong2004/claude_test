@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加法计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .calculator h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 20px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .operator {
+            text-align: center;
+            font-size: 32px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-calculate:hover {
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-clear {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-clear:hover {
+            background: #eee;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e8eaff;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            word-break: break-all;
+        }
+
+        .history {
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 8px 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-title {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>🧮 加法计算器</h1>
+
+        <div class="input-group">
+            <label for="num1">第一个数字</label>
+            <input type="text" id="num1" placeholder="请输入第一个数字" autocomplete="off">
+        </div>
+
+        <div class="operator">+</div>
+
+        <div class="input-group">
+            <label for="num2">第二个数字</label>
+            <input type="text" id="num2" placeholder="请输入第二个数字" autocomplete="off">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-calculate" onclick="calculate()">= 计算</button>
+            <button class="btn-clear" onclick="clearAll()">清空</button>
+        </div>
+
+        <div class="result" id="resultBox" style="display: none;">
+            <div class="result-label">计算结果</div>
+            <div class="result-value" id="resultText"></div>
+        </div>
+
+        <div class="history" id="historyBox">
+            <div class="history-title">📋 计算历史</div>
+            <div id="historyList">
+                <div style="color:#ccc;font-size:13px;">暂无历史记录</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const history = [];
+
+        function calculate() {
+            const num1Input = document.getElementById('num1').value.trim();
+            const num2Input = document.getElementById('num2').value.trim();
+
+            if (num1Input === '' || num2Input === '') {
+                alert('请输入两个数字！');
+                return;
+            }
+
+            const num1 = parseFloat(num1Input);
+            const num2 = parseFloat(num2Input);
+
+            if (isNaN(num1) || isNaN(num2)) {
+                alert('请输入有效的数字！');
+                return;
+            }
+
+            const result = num1 + num2;
+
+            // 显示结果
+            const resultBox = document.getElementById('resultBox');
+            const resultText = document.getElementById('resultText');
+            resultBox.style.display = 'block';
+            resultText.textContent = formatNumber(result);
+
+            // 添加到历史记录
+            addHistory(num1, num2, result);
+        }
+
+        function clearAll() {
+            document.getElementById('num1').value = '';
+            document.getElementById('num2').value = '';
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('num1').focus();
+        }
+
+        function formatNumber(num) {
+            // 避免浮点数精度问题
+            if (Number.isInteger(num)) {
+                return num.toString();
+            }
+            // 保留合理的小数位数
+            return parseFloat(num.toPrecision(12)).toString();
+        }
+
+        function addHistory(num1, num2, result) {
+            history.unshift({ num1, num2, result });
+            if (history.length > 20) history.pop();
+
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = history.map((item, index) => `
+                <div class="history-item">
+                    <span>${formatNumber(item.num1)} + ${formatNumber(item.num2)} = <strong>${formatNumber(item.result)}</strong></span>
+                </div>
+            `).join('');
+        }
+
+        // 支持回车键计算
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                calculate();
+            }
+        });
+
+        // 页面加载时自动聚焦第一个输入框
+        document.getElementById('num1').focus();
+    </script>
+</body>
+</html>
